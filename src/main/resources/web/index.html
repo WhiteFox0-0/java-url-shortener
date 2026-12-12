@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Shortener — Routing Ledger &amp; System Console</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ground: #f8f7f3;
+      --bg-sheet: #ffffff;
+      --bg-inset: #f1efe9;
+      --bg-hover: #f5f3ed;
+      --border-rule: #d6d3cb;
+      --border-strong: #18181b;
+      --ink: #111827;
+      --ink-secondary: #4b5563;
+      --ink-muted: #6b7280;
+      --cobalt: #1d4ed8;
+      --cobalt-hover: #1e40af;
+      --cobalt-tint: #eff6ff;
+      --vermilion: #dc2626;
+      --vermilion-tint: #fef2f2;
+      --emerald: #15803d;
+      --emerald-tint: #f0fdf4;
+      --amber: #b45309;
+      --amber-tint: #fffbeb;
+      --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--cobalt);
+      color: #ffffff;
+    }
+
+    html {
+      scrollbar-color: var(--border-rule) var(--bg-ground);
+      scrollbar-width: thin;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-ground);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-ground);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-rule);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--ink-muted);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    input, button, select {
+      font: inherit;
+      color: inherit;
+      caret-color: var(--cobalt);
+    }
+
+    a {
+      color: var(--cobalt);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--cobalt-hover);
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      background: var(--bg-sheet);
+      border-top: 3px solid var(--cobalt);
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      background: var(--cobalt);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      color: var(--ink-secondary);
+      font-size: 13px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border-rule);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-rule);
+      background: var(--bg-ground);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pill.is-healthy {
+      background: var(--emerald-tint);
+      border-color: #bbf7d0;
+      color: var(--emerald);
+    }
+
+    .status-pill.is-offline {
+      background: var(--vermilion-tint);
+      border-color: #fecaca;
+      color: var(--vermilion);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-rule);
+      background: var(--bg-sheet);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-inset);
+      border-color: #b8b3a8;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+    }
+
+    .btn-toggle[aria-pressed="true"] {
+      background: var(--cobalt-tint);
+      border-color: #bfdbfe;
+      color: var(--cobalt);
+    }
+
+    .btn-icon {
+      padding: 5px 7px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--vermilion-tint);
+      border-color: #fecaca;
+      color: var(--vermilion);
+    }
+
+    /* Main container */
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Dispatch form sheet */
+    .sheet {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius-md);
+    }
+
+    .sheet-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .sheet-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .dispatch-form {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(260px, 2.4fr) minmax(140px, 1fr) minmax(110px, 0.7fr) auto auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .input {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius-sm);
+      background: var(--bg-sheet);
+      font-size: 13px;
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    .input:hover {
+      border-color: #aba599;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--cobalt);
+    }
+
+    .input.mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: stretch;
+      height: 38px;
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--bg-sheet);
+      color: var(--cobalt);
+    }
+
+    .dispatch-submit {
+      height: 38px;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    .feedback {
+      margin: 0 16px 16px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-rule);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      animation: settleIn 180ms var(--ease-out);
+    }
+
+    .feedback.is-visible {
+      display: flex;
+    }
+
+    .feedback.is-success {
+      background: var(--cobalt-tint);
+      border-color: #bfdbfe;
+      color: var(--ink);
+    }
+
+    .feedback.is-error {
+      background: var(--vermilion-tint);
+      border-color: #fecaca;
+      color: var(--vermilion);
+    }
+
+    .feedback-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @keyframes settleIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Two-column workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.58fr) minmax(320px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Left ledger */
+    .ledger-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      align-items: stretch;
+      padding: 2px;
+      gap: 2px;
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+    }
+
+    .tabs button {
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .tabs button[aria-selected="true"] {
+      background: var(--bg-sheet);
+      color: var(--cobalt);
+    }
+
+    .search-input {
+      height: 30px;
+      width: 210px;
+      padding: 0 10px;
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius-sm);
+      background: var(--bg-sheet);
+      font-size: 12.5px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--bg-inset);
+      border-bottom: 1px solid var(--border-rule);
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-rule);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .code-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .code-link {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--cobalt);
+      text-decoration: none;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--cobalt-tint);
+      border: 1px solid #dbeafe;
+    }
+
+    .code-link:hover {
+      background: #dbeafe;
+    }
+
+    .dest-cell {
+      max-width: 290px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-rule);
+      background: var(--bg-inset);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .badge-301 {
+      background: var(--amber-tint);
+      border-color: #fde68a;
+      color: var(--amber);
+    }
+
+    .badge-302 {
+      background: var(--cobalt-tint);
+      border-color: #bfdbfe;
+      color: var(--cobalt);
+    }
+
+    .badge-healthy {
+      background: var(--emerald-tint);
+      border-color: #bbf7d0;
+      color: var(--emerald);
+    }
+
+    .badge-degraded {
+      background: var(--vermilion-tint);
+      border-color: #fecaca;
+      color: var(--vermilion);
+    }
+
+    .actions-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .empty-state p {
+      margin: 6px 0 0;
+      font-size: 13px;
+    }
+
+    /* Right telemetry rail */
+    .telemetry-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Shard sorting slots */
+    .shard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shard-row {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .shard-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-rule);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--cobalt);
+      transition: width 240ms var(--ease-out);
+      min-width: 0;
+    }
+
+    .bar-fill.emerald {
+      background: var(--emerald);
+    }
+
+    .shard-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Metric KV grid */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kv-cell {
+      padding: 9px 11px;
+      background: var(--bg-ground);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius-sm);
+    }
+
+    .kv-label {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .kv-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .latency-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sub-divider {
+      border-top: 1px solid var(--border-rule);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .dispatch-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .dispatch-form .field-url {
+        grid-column: 1 / -1;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: 14px;
+      }
+      .dispatch-form {
+        grid-template-columns: 1fr;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .search-input {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <h1>URL Shortener</h1>
+        <span class="brand-sub">Routing Ledger &amp; System Console</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="health-pill" class="status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="health-text">Checking...</span>
+        </span>
+        <button id="auto-refresh-btn" type="button" class="btn btn-toggle" aria-pressed="true">
+          Auto-refresh (3s)
+        </button>
+        <button id="refresh-btn" type="button" class="btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          Refresh
+        </button>
+        <a href="/metrics/prometheus" target="_blank" rel="noopener" class="btn">Prometheus</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="sheet" aria-labelledby="dispatch-heading">
+      <div class="sheet-head">
+        <h2 id="dispatch-heading">Dispatch Short Link</h2>
+        <span class="sheet-meta">Snowflake + Base62 &middot; Security &amp; SSRF validated &middot; Token-bucket rate limited</span>
+      </div>
+
+      <form id="shorten-form" class="dispatch-form" novalidate>
+        <div class="field field-url">
+          <label for="url-input">Destination URL</label>
+          <input id="url-input" name="url" type="url" class="input" placeholder="https://openjdk.org/jeps/444" required autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="alias-input">Custom Alias (optional)</label>
+          <input id="alias-input" name="customCode" type="text" class="input mono" placeholder="e.g. jep-444" maxlength="32" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="ttl-input">TTL Seconds (optional)</label>
+          <input id="ttl-input" name="ttlSeconds" type="number" min="1" step="1" class="input tabular" placeholder="3600">
+        </div>
+
+        <div class="field">
+          <label id="redirect-label">Redirect</label>
+          <div class="segmented" role="group" aria-labelledby="redirect-label">
+            <button type="button" id="mode-302" aria-pressed="true" data-code="302">302 Temp</button>
+            <button type="button" id="mode-301" aria-pressed="false" data-code="301">301 Perm</button>
+          </div>
+        </div>
+
+        <button id="shorten-submit" type="submit" class="btn btn-primary dispatch-submit">Shorten URL</button>
+      </form>
+
+      <div id="form-feedback" class="feedback" role="status" aria-live="polite">
+        <div id="feedback-main" class="feedback-main"></div>
+        <div id="feedback-actions" class="feedback-actions"></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="sheet" aria-labelledby="ledger-heading">
+        <div class="sheet-head">
+          <div class="ledger-controls">
+            <h2 id="ledger-heading">Active Links Ledger</h2>
+            <span id="links-count" class="badge tabular">0 links</span>
+          </div>
+
+          <div class="ledger-controls">
+            <div class="tabs" role="tablist" aria-label="Link sort view">
+              <button type="button" role="tab" id="tab-recent" aria-selected="true" data-view="recent">Recent</button>
+              <button type="button" role="tab" id="tab-top" aria-selected="false" data-view="top">Top Clicked</button>
+            </div>
+            <label for="filter-input" class="sr-only">Filter links</label>
+            <input id="filter-input" type="search" class="search-input" placeholder="Filter code or URL...">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Destination</th>
+                <th>Redirect</th>
+                <th>Clicks</th>
+                <th>Expires</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="links-tbody">
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <strong>Loading active links...</strong>
+                    <p>Fetching records from sharded SQLite storage.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="telemetry-stack" aria-label="System Telemetry Console">
+        <section class="sheet" aria-labelledby="shards-heading">
+          <div class="sheet-head">
+            <h2 id="shards-heading">Sharded SQLite Routing</h2>
+            <span id="shard-total-badge" class="badge tabular">0 rows</span>
+          </div>
+          <div class="panel-body">
+            <div id="shard-list" class="shard-list"></div>
+            <div id="replication-summary" class="sub-divider">
+              <span>Waiting for replication metrics...</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="sheet" aria-labelledby="cache-heading">
+          <div class="sheet-head">
+            <h2 id="cache-heading">LRU Cache &amp; Bloom Filter</h2>
+            <span id="cache-hitrate-badge" class="badge badge-302 tabular">0.0% hit</span>
+          </div>
+          <div class="panel-body">
+            <div class="bar-track" aria-label="Cache hit rate">
+              <div id="cache-hitrate-bar" class="bar-fill emerald" style="width: 0%;"></div>
+            </div>
+            <div class="kv-grid">
+              <div class="kv-cell">
+                <div class="kv-label">Cache Occupancy</div>
+                <div id="cache-size-val" class="kv-val">0 / 0</div>
+              </div>
+              <div class="kv-cell">
+                <div class="kv-label">Hits / Misses</div>
+                <div id="cache-hm-val" class="kv-val">0 / 0</div>
+              </div>
+              <div class="kv-cell">
+                <div class="kv-label">Bloom Filter Items</div>
+                <div id="bloom-items-val" class="kv-val">0</div>
+              </div>
+              <div class="kv-cell">
+                <div class="kv-label">Bloom Rejections</div>
+                <div id="bloom-rej-val" class="kv-val">0</div>
+              </div>
+            </div>
+            <div id="bloom-meta" class="sub-divider">
+              <span>Evictions: 0</span>
+              <span>Est. FPP: 0.000%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="sheet" aria-labelledby="http-heading">
+          <div class="sheet-head">
+            <h2 id="http-heading">HTTP Latency &amp; Async Queue</h2>
+            <span id="total-req-badge" class="badge tabular">0 reqs</span>
+          </div>
+          <div class="panel-body">
+            <div class="latency-strip">
+              <div class="kv-cell">
+                <div class="kv-label">p50</div>
+                <div id="lat-p50" class="kv-val">0.0ms</div>
+              </div>
+              <div class="kv-cell">
+                <div class="kv-label">p95</div>
+                <div id="lat-p95" class="kv-val">0.0ms</div>
+              </div>
+              <div class="kv-cell">
+                <div class="kv-label">p99</div>
+                <div id="lat-p99" class="kv-val">0.0ms</div>
+              </div>
+            </div>
+            <div class="kv-grid">
+              <div class="kv-cell">
+                <div class="kv-label">Async Clicks Processed</div>
+                <div id="analytics-proc" class="kv-val">0</div>
+              </div>
+              <div class="kv-cell">
+                <div class="kv-label">429 Rate Limited</div>
+                <div id="ratelimit-rej" class="kv-val">0</div>
+              </div>
+            </div>
+            <div id="redirect-split" class="sub-divider">
+              <span>302 redirects: 0 &middot; 301 redirects: 0</span>
+              <span>Queue dropped: 0</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const state = {
+        redirectCode: 302,
+        view: 'recent',
+        filter: '',
+        autoRefresh: true,
+        links: [],
+        inspectedCode: null,
+        timerId: null
+      };
+
+      const el = {
+        form: document.getElementById('shorten-form'),
+        urlInput: document.getElementById('url-input'),
+        aliasInput: document.getElementById('alias-input'),
+        ttlInput: document.getElementById('ttl-input'),
+        mode302: document.getElementById('mode-302'),
+        mode301: document.getElementById('mode-301'),
+        submitBtn: document.getElementById('shorten-submit'),
+        feedback: document.getElementById('form-feedback'),
+        feedbackMain: document.getElementById('feedback-main'),
+        feedbackActions: document.getElementById('feedback-actions'),
+        healthPill: document.getElementById('health-pill'),
+        healthText: document.getElementById('health-text'),
+        autoRefreshBtn: document.getElementById('auto-refresh-btn'),
+        refreshBtn: document.getElementById('refresh-btn'),
+        tabRecent: document.getElementById('tab-recent'),
+        tabTop: document.getElementById('tab-top'),
+        filterInput: document.getElementById('filter-input'),
+        linksCount: document.getElementById('links-count'),
+        tbody: document.getElementById('links-tbody'),
+        shardList: document.getElementById('shard-list'),
+        shardTotalBadge: document.getElementById('shard-total-badge'),
+        replicationSummary: document.getElementById('replication-summary'),
+        cacheHitrateBadge: document.getElementById('cache-hitrate-badge'),
+        cacheHitrateBar: document.getElementById('cache-hitrate-bar'),
+        cacheSizeVal: document.getElementById('cache-size-val'),
+        cacheHmVal: document.getElementById('cache-hm-val'),
+        bloomItemsVal: document.getElementById('bloom-items-val'),
+        bloomRejVal: document.getElementById('bloom-rej-val'),
+        bloomMeta: document.getElementById('bloom-meta'),
+        totalReqBadge: document.getElementById('total-req-badge'),
+        latP50: document.getElementById('lat-p50'),
+        latP95: document.getElementById('lat-p95'),
+        latP99: document.getElementById('lat-p99'),
+        analyticsProc: document.getElementById('analytics-proc'),
+        ratelimitRej: document.getElementById('ratelimit-rej'),
+        redirectSplit: document.getElementById('redirect-split')
+      };
+
+      function setRedirectMode(code) {
+        state.redirectCode = code;
+        el.mode302.setAttribute('aria-pressed', String(code === 302));
+        el.mode301.setAttribute('aria-pressed', String(code === 301));
+      }
+
+      el.mode302.addEventListener('click', () => setRedirectMode(302));
+      el.mode301.addEventListener('click', () => setRedirectMode(301));
+
+      el.tabRecent.addEventListener('click', () => switchView('recent'));
+      el.tabTop.addEventListener('click', () => switchView('top'));
+
+      function switchView(view) {
+        state.view = view;
+        el.tabRecent.setAttribute('aria-selected', String(view === 'recent'));
+        el.tabTop.setAttribute('aria-selected', String(view === 'top'));
+        refreshAll();
+      }
+
+      el.filterInput.addEventListener('input', (e) => {
+        state.filter = e.target.value.trim().toLowerCase();
+        renderLinksTable();
+      });
+
+      el.autoRefreshBtn.addEventListener('click', () => {
+        state.autoRefresh = !state.autoRefresh;
+        el.autoRefreshBtn.setAttribute('aria-pressed', String(state.autoRefresh));
+        resetAutoRefresh();
+      });
+
+      el.refreshBtn.addEventListener('click', () => refreshAll());
+
+      el.form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = el.urlInput.value.trim();
+        const customCode = el.aliasInput.value.trim();
+        const rawTtl = el.ttlInput.value.trim();
+
+        if (!url) {
+          showError('Please enter a destination URL starting with http:// or https://.');
+          el.urlInput.focus();
+          return;
+        }
+
+        const payload = {
+          url: url,
+          redirectCode: state.redirectCode
+        };
+        if (customCode) {
+          payload.customCode = customCode;
+        }
+        if (rawTtl) {
+          const ttlSeconds = Number(rawTtl);
+          if (!Number.isInteger(ttlSeconds) || ttlSeconds <= 0) {
+            showError('TTL must be a positive whole number of seconds.');
+            el.ttlInput.focus();
+            return;
+          }
+          payload.ttlSeconds = ttlSeconds;
+        }
+
+        el.submitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/v1/urls', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showError(data.error || ('Request failed with HTTP ' + res.status));
+            return;
+          }
+          showSuccess(data);
+          el.urlInput.value = '';
+          el.aliasInput.value = '';
+          el.ttlInput.value = '';
+          await refreshAll();
+        } catch (err) {
+          showError('Unable to reach the Java server. Check that make run is active.');
+        } finally {
+          el.submitBtn.disabled = false;
+        }
+      });
+
+      function showSuccess(data) {
+        el.feedback.className = 'feedback is-visible is-success';
+        el.feedbackMain.innerHTML = '';
+        el.feedbackActions.innerHTML = '';
+
+        const label = document.createElement('strong');
+        label.textContent = 'Dispatched:';
+
+        const link = document.createElement('a');
+        link.href = '/' + encodeURIComponent(data.code);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'tabular';
+        link.textContent = data.shortUrl;
+        link.addEventListener('click', () => setTimeout(refreshAll, 350));
+
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (data.redirectCode === 301 ? 'badge-301' : 'badge-302');
+        badge.textContent = String(data.redirectCode);
+
+        el.feedbackMain.append(label, link, badge);
+
+        if (data.expiresAt) {
+          const exp = document.createElement('span');
+          exp.className = 'sheet-meta tabular';
+          exp.textContent = 'Expires ' + formatRelativeOrIso(data.expiresAt);
+          el.feedbackMain.appendChild(exp);
+        }
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-icon';
+        copyBtn.textContent = 'Copy URL';
+        copyBtn.addEventListener('click', () => copyText(data.shortUrl, copyBtn));
+        el.feedbackActions.appendChild(copyBtn);
+      }
+
+      function showError(message) {
+        el.feedback.className = 'feedback is-visible is-error';
+        el.feedbackMain.innerHTML = '';
+        el.feedbackActions.innerHTML = '';
+
+        const label = document.createElement('strong');
+        label.textContent = 'Rejected:';
+        const text = document.createElement('span');
+        text.textContent = message;
+        el.feedbackMain.append(label, text);
+      }
+
+      async function copyText(value, button) {
+        try {
+          await navigator.clipboard.writeText(value);
+          const original = button.textContent;
+          button.textContent = 'Copied';
+          setTimeout(() => { button.textContent = original; }, 1200);
+        } catch (ignored) {
+          // Clipboard unavailable in insecure context fallback
+        }
+      }
+
+      async function refreshAll() {
+        await Promise.all([fetchHealth(), fetchLinks(), fetchMetrics()]);
+      }
+
+      async function fetchHealth() {
+        try {
+          const res = await fetch('/health');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const ok = data.status === 'ok';
+          el.healthPill.className = 'status-pill ' + (ok ? 'is-healthy' : 'is-offline');
+          el.healthText.textContent = ok ? 'Healthy' : 'Degraded';
+        } catch (err) {
+          el.healthPill.className = 'status-pill is-offline';
+          el.healthText.textContent = 'Offline';
+        }
+      }
+
+      async function fetchLinks() {
+        const endpoint = state.view === 'top' ? '/api/v1/urls/top' : '/api/v1/urls';
+        try {
+          const res = await fetch(endpoint);
+          if (!res.ok) return;
+          state.links = await res.json();
+          renderLinksTable();
+        } catch (ignored) {
+        }
+      }
+
+      async function fetchMetrics() {
+        try {
+          const res = await fetch('/metrics');
+          if (!res.ok) return;
+          const m = await res.json();
+          renderMetrics(m);
+        } catch (ignored) {
+        }
+      }
+
+      function renderLinksTable() {
+        const filtered = state.links.filter((item) => {
+          if (!state.filter) return true;
+          return item.code.toLowerCase().includes(state.filter)
+              || item.originalUrl.toLowerCase().includes(state.filter);
+        });
+
+        el.linksCount.textContent = filtered.length + (filtered.length === 1 ? ' link' : ' links');
+        el.tbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const title = document.createElement('strong');
+          title.textContent = state.links.length === 0
+              ? 'No active links yet'
+              : 'No links match "' + state.filter + '"';
+          const desc = document.createElement('p');
+          desc.textContent = state.links.length === 0
+              ? 'Submit a URL above to route it across the SQLite shards.'
+              : 'Clear or adjust the filter to view active short codes.';
+          empty.append(title, desc);
+          td.appendChild(empty);
+          tr.appendChild(td);
+          el.tbody.appendChild(tr);
+          return;
+        }
+
+        for (const item of filtered) {
+          const tr = document.createElement('tr');
+
+          // Code cell
+          const codeTd = document.createElement('td');
+          const codeWrap = document.createElement('div');
+          codeWrap.className = 'code-cell';
+
+          const codeAnchor = document.createElement('a');
+          codeAnchor.className = 'code-link';
+          codeAnchor.href = '/' + encodeURIComponent(item.code);
+          codeAnchor.target = '_blank';
+          codeAnchor.rel = 'noopener';
+          codeAnchor.textContent = '/' + item.code;
+          codeAnchor.title = 'Open redirect for ' + item.code;
+          codeAnchor.addEventListener('click', () => setTimeout(refreshAll, 350));
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn btn-icon';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', () => {
+            copyText(window.location.origin + '/' + item.code, copyBtn);
+          });
+
+          codeWrap.append(codeAnchor, copyBtn);
+          codeTd.appendChild(codeWrap);
+
+          // Destination
+          const destTd = document.createElement('td');
+          destTd.className = 'dest-cell';
+          destTd.title = item.originalUrl;
+          destTd.textContent = item.originalUrl;
+
+          // Redirect type
+          const redirTd = document.createElement('td');
+          const redirBadge = document.createElement('span');
+          redirBadge.className = 'badge tabular ' + (item.redirectCode === 301 ? 'badge-301' : 'badge-302');
+          redirBadge.textContent = String(item.redirectCode);
+          redirTd.appendChild(redirBadge);
+
+          // Clicks
+          const clicksTd = document.createElement('td');
+          clicksTd.className = 'tabular';
+          clicksTd.textContent = String(item.clicks);
+
+          // Expiry
+          const expTd = document.createElement('td');
+          expTd.className = 'tabular';
+          expTd.textContent = item.expiresAt ? formatRelativeOrIso(item.expiresAt) : 'Never';
+          if (item.expiresAt) {
+            expTd.title = item.expiresAt;
+          }
+
+          // Actions
+          const actTd = document.createElement('td');
+          const actions = document.createElement('div');
+          actions.className = 'actions-cell';
+
+          const statsBtn = document.createElement('a');
+          statsBtn.className = 'btn btn-icon';
+          statsBtn.textContent = 'Stats';
+          statsBtn.href = '/' + encodeURIComponent(item.code) + '/stats';
+          statsBtn.title = 'Open stats page for ' + item.code;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-icon btn-danger';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', () => deleteLink(item.code, delBtn));
+
+          actions.append(statsBtn, delBtn);
+          actTd.appendChild(actions);
+
+          tr.append(codeTd, destTd, redirTd, clicksTd, expTd, actTd);
+          el.tbody.appendChild(tr);
+        }
+      }
+
+      async function deleteLink(code, btn) {
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/v1/urls/' + encodeURIComponent(code), { method: 'DELETE' });
+          if (res.ok || res.status === 404) {
+            await refreshAll();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function renderMetrics(m) {
+        // Shards
+        const shards = m.shards || {};
+        const rep = m.replication || {};
+        const entries = Object.entries(shards);
+        const totalRows = entries.reduce((sum, [, count]) => sum + count, 0);
+        el.shardTotalBadge.textContent = totalRows + (totalRows === 1 ? ' row' : ' rows');
+        el.shardList.innerHTML = '';
+
+        let totalPrimaryReads = 0;
+        let totalReplicaReads = 0;
+        let healthyReplicas = 0;
+
+        for (const [name, count] of entries) {
+          const pct = totalRows > 0 ? Math.round((count / totalRows) * 100) : 0;
+          const rInfo = rep[name];
+          if (rInfo) {
+            totalPrimaryReads += rInfo.primaryReads || 0;
+            totalReplicaReads += rInfo.replicaReads || 0;
+            healthyReplicas += rInfo.healthyReplicas || 0;
+          }
+
+          const row = document.createElement('div');
+          row.className = 'shard-row';
+
+          const label = document.createElement('span');
+          label.className = 'shard-name';
+          label.textContent = name;
+
+          const track = document.createElement('div');
+          track.className = 'bar-track';
+          const fill = document.createElement('div');
+          fill.className = 'bar-fill';
+          fill.style.width = pct + '%';
+          track.appendChild(fill);
+
+          const meta = document.createElement('span');
+          meta.className = 'shard-meta tabular';
+          const dot = document.createElement('span');
+          dot.className = 'badge ' + (!rInfo || rInfo.healthyReplicas > 0 ? 'badge-healthy' : 'badge-degraded');
+          dot.textContent = count + ' (' + pct + '%)';
+          meta.appendChild(dot);
+
+          row.append(label, track, meta);
+          el.shardList.appendChild(row);
+        }
+
+        if (entries.length > 0 && Object.keys(rep).length > 0) {
+          el.replicationSummary.innerHTML =
+              '<span>Healthy replicas: <strong class="tabular">' + healthyReplicas + '/' + entries.length + '</strong></span>'
+              + '<span class="tabular">Reads: ' + totalReplicaReads + ' replica / ' + totalPrimaryReads + ' primary</span>';
+        } else {
+          el.replicationSummary.textContent = 'Single-node store active';
+        }
+
+        // Cache + Bloom
+        if (m.cache) {
+          const hitPct = (m.cache.hitRate * 100).toFixed(1);
+          el.cacheHitrateBadge.textContent = hitPct + '% hit';
+          el.cacheHitrateBar.style.width = Math.min(100, Math.max(0, m.cache.hitRate * 100)) + '%';
+          el.cacheSizeVal.textContent = m.cache.size + ' / ' + m.cache.capacity;
+          el.cacheHmVal.textContent = m.cache.hits + ' / ' + m.cache.misses;
+        }
+        if (m.bloomFilter) {
+          el.bloomItemsVal.textContent = String(m.bloomFilter.itemCount);
+          el.bloomMeta.innerHTML =
+              '<span class="tabular">Evictions: ' + (m.cache ? m.cache.evictions : 0) + '</span>'
+              + '<span class="tabular">Bits: ' + m.bloomFilter.bitSize + ' &middot; Est. FPP: '
+              + (m.bloomFilter.estimatedFpp * 100).toFixed(3) + '%</span>';
+        }
+
+        // HTTP & Analytics
+        if (m.http) {
+          el.totalReqBadge.textContent = m.http.totalRequests + ' reqs';
+          el.latP50.textContent = Number(m.http.p50Ms).toFixed(2) + 'ms';
+          el.latP95.textContent = Number(m.http.p95Ms).toFixed(2) + 'ms';
+          el.latP99.textContent = Number(m.http.p99Ms).toFixed(2) + 'ms';
+          el.bloomRejVal.textContent = String(m.http.bloomFilterRejections || 0);
+          el.ratelimitRej.textContent = String(m.http.rateLimitRejections || 0);
+          const rc = m.http.redirectCounts || {};
+          const dropped = m.analytics ? m.analytics.dropped : 0;
+          el.redirectSplit.innerHTML =
+              '<span class="tabular">302: ' + (rc['302'] || 0) + ' &middot; 301: ' + (rc['301'] || 0) + '</span>'
+              + '<span class="tabular">Queue dropped: ' + dropped + '</span>';
+        }
+        if (m.analytics) {
+          el.analyticsProc.textContent = String(m.analytics.processed || 0);
+        }
+      }
+
+      function formatRelativeOrIso(iso) {
+        const target = Date.parse(iso);
+        if (Number.isNaN(target)) return iso;
+        const diffSec = Math.round((target - Date.now()) / 1000);
+        if (diffSec <= 0) return 'Expired';
+        if (diffSec < 60) return diffSec + 's';
+        if (diffSec < 3600) return Math.round(diffSec / 60) + 'm';
+        if (diffSec < 86400) return Math.round(diffSec / 3600) + 'h';
+        return new Date(target).toISOString().slice(0, 10);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+      }
+
+      function resetAutoRefresh() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        if (state.autoRefresh) {
+          state.timerId = setInterval(refreshAll, 3000);
+        }
+      }
+
+      refreshAll();
+      resetAutoRefresh();
+    })();
+  </script>
+</body>
+</html>

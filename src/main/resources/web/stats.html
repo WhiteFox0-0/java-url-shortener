@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Stats — URL Shortener</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ground: #f8f7f3;
+      --bg-sheet: #ffffff;
+      --bg-inset: #f1efe9;
+      --border-rule: #d6d3cb;
+      --border-strong: #18181b;
+      --ink: #111827;
+      --ink-secondary: #4b5563;
+      --ink-muted: #6b7280;
+      --cobalt: #1d4ed8;
+      --cobalt-hover: #1e40af;
+      --cobalt-tint: #eff6ff;
+      --vermilion: #dc2626;
+      --vermilion-tint: #fef2f2;
+      --emerald: #15803d;
+      --emerald-tint: #f0fdf4;
+      --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-md: 6px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-ground);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: var(--cobalt-hover); }
+    :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+    .tabular { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      min-height: 60px;
+      background: var(--bg-sheet);
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 6px;
+      background: var(--cobalt); color: #fff;
+      display: grid; place-items: center;
+      font-family: var(--font-mono); font-weight: 600;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .brand-sub { color: var(--ink-muted); font-size: 13px; }
+
+    main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
+
+    .sheet {
+      background: var(--bg-sheet);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-rule);
+      flex-wrap: wrap;
+    }
+    .sheet-head h2 { margin: 0; font-size: 15px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--border-rule);
+      background: var(--bg-inset);
+      font-size: 12px; color: var(--ink-secondary);
+    }
+    .pill code { font-family: var(--font-mono); color: var(--ink); }
+
+    .dest {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-rule);
+      word-break: break-all;
+    }
+    .dest-label { color: var(--ink-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1px;
+      background: var(--border-rule);
+    }
+    .metric { background: var(--bg-sheet); padding: 16px 18px; }
+    .metric-label { color: var(--ink-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-value { margin-top: 6px; font-family: var(--font-mono); font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .metric-sub { margin-top: 2px; color: var(--ink-secondary); font-size: 12px; }
+
+    .badge {
+      display: inline-block; padding: 1px 8px; border-radius: 4px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    }
+    .badge-301 { background: var(--cobalt-tint); color: var(--cobalt); }
+    .badge-302 { background: var(--emerald-tint); color: var(--emerald); }
+
+    .footer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; flex-wrap: wrap;
+      border-top: 1px solid var(--border-rule);
+      background: var(--bg-ground);
+    }
+    .short-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      appearance: none; cursor: pointer;
+      padding: 7px 12px; border-radius: 4px;
+      border: 1px solid var(--border-rule);
+      background: var(--bg-sheet); color: var(--ink);
+      font-size: 13px; font-weight: 500;
+    }
+    .btn:hover { background: var(--bg-inset); }
+    .btn-primary { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+    .btn-primary:hover { background: var(--cobalt-hover); }
+
+
+    .analytics { margin-top: 16px; }
+    .range-tabs { display: inline-flex; border: 1px solid var(--border-rule); border-radius: 4px; overflow: hidden; }
+    .range-btn {
+      appearance: none; cursor: pointer; border: 0; background: var(--bg-sheet);
+      color: var(--ink-secondary); font-size: 12px; font-weight: 500;
+      padding: 5px 12px; border-right: 1px solid var(--border-rule);
+    }
+    .range-btn:last-child { border-right: 0; }
+    .range-btn:hover { background: var(--bg-inset); }
+    .range-btn.is-active { background: var(--cobalt); color: #fff; }
+
+    .chart-wrap { padding: 14px 12px 2px; position: relative; }
+    .chart { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart text { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-muted); }
+    .chart-empty { padding: 32px 18px; color: var(--ink-muted); text-align: center; font-size: 13px; }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1px;
+      background: var(--border-rule);
+      border-top: 1px solid var(--border-rule);
+    }
+    .analytics-panel { background: var(--bg-sheet); padding: 14px 18px 18px; }
+    .analytics-panel h3 {
+      margin: 0 0 12px; font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted);
+    }
+    .tally-row { margin-bottom: 10px; }
+    .tally-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+    .tally-name { font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tally-count { font-size: 12px; color: var(--ink-secondary); }
+    .tally-bar { display: block; height: 6px; background: var(--bg-inset); border-radius: 3px; overflow: hidden; }
+    .tally-bar > span { display: block; height: 100%; background: var(--cobalt); border-radius: 3px; }
+    .tally-empty { color: var(--ink-muted); font-size: 12px; }
+
+    .notice { padding: 24px 18px; color: var(--ink-secondary); }
+    .notice.error { color: var(--vermilion); background: var(--vermilion-tint); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">&#8599;</div>
+      <div>
+        <h1>URL Shortener</h1>
+        <div class="brand-sub">Link Statistics</div>
+      </div>
+    </div>
+    <a class="btn" href="/">&#8592; Back to console</a>
+  </header>
+
+  <main>
+    <section class="sheet" aria-labelledby="stats-heading">
+      <div class="sheet-head">
+        <h2 id="stats-heading">Link performance</h2>
+        <span class="pill">Code <code id="code-pill">…</code></span>
+      </div>
+
+      <div id="notice" class="notice hidden" aria-live="polite"></div>
+
+      <div id="content" class="hidden">
+        <div class="dest">
+          <div class="dest-label">Destination</div>
+          <a id="destination" href="#" target="_blank" rel="noopener">…</a>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Total clicks</div>
+            <div id="clicks" class="metric-value">0</div>
+            <div id="clicks-sub" class="metric-sub">recorded in storage</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Clicks in range</div>
+            <div id="range-clicks" class="metric-value">0</div>
+            <div id="range-clicks-sub" class="metric-sub">last 24 hours</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Redirect</div>
+            <div id="redirect" class="metric-value">—</div>
+            <div id="redirect-sub" class="metric-sub">&nbsp;</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Created</div>
+            <div id="created" class="metric-value" style="font-size:13px">—</div>
+            <div id="created-sub" class="metric-sub">&nbsp;</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Expires</div>
+            <div id="expires" class="metric-value" style="font-size:13px">Never</div>
+            <div id="expires-sub" class="metric-sub">&nbsp;</div>
+          </div>
+        </div>
+
+        <div class="footer-row">
+          <div class="short-link">
+            <a id="short-url" href="#" class="tabular">…</a>
+            <button id="copy-btn" class="btn" type="button">Copy</button>
+            <a id="open-btn" class="btn btn-primary" href="#" target="_blank" rel="noopener">Open link</a>
+          </div>
+          <span id="refresh-note" class="metric-sub">Refreshing every 5s</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="analytics-section" class="sheet analytics hidden" aria-labelledby="analytics-heading">
+      <div class="sheet-head">
+        <h2 id="analytics-heading">Click analytics</h2>
+        <div class="range-tabs" role="group" aria-label="Time range">
+          <button class="range-btn is-active" data-range="24h" type="button">24h</button>
+          <button class="range-btn" data-range="7d" type="button">7d</button>
+          <button class="range-btn" data-range="30d" type="button">30d</button>
+          <button class="range-btn" data-range="all" type="button">All</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div id="chart-empty" class="chart-empty hidden">No clicks recorded in this range yet.</div>
+        <svg id="chart" class="chart" viewBox="0 0 720 200" role="img" aria-label="Clicks over time"></svg>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytics-panel">
+          <h3>Top referrers</h3>
+          <div id="referrers" class="tally-list"></div>
+        </div>
+        <div class="analytics-panel">
+          <h3>Devices</h3>
+          <div id="devices" class="tally-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const code = location.pathname.split('/').filter(Boolean)[0];
+      const $ = (id) => document.getElementById(id);
+      const notice = $('notice');
+      const content = $('content');
+
+      $('code-pill').textContent = code ? decodeURIComponent(code) : '—';
+
+      function showNotice(message, isError) {
+        notice.textContent = message;
+        notice.className = 'notice' + (isError ? ' error' : '');
+        content.classList.add('hidden');
+      }
+
+      function splitDateTime(value) {
+        if (!value) return { date: '—', time: '' };
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return { date: value, time: '' };
+        const iso = date.toISOString().replace('T', ' ').replace(/\.\d+Z$/, '');
+        const parts = iso.split(' ');
+        return { date: parts[0], time: (parts[1] || '') + ' UTC' };
+      }
+
+      function render(stats) {
+        notice.className = 'notice hidden';
+        content.classList.remove('hidden');
+        $('code-pill').textContent = '/' + stats.code;
+
+        const destination = $('destination');
+        destination.textContent = stats.originalUrl;
+        destination.href = stats.originalUrl;
+
+        $('clicks').textContent = stats.clicks;
+        $('clicks-sub').textContent = 'all-time redirects';
+
+        const redirect = $('redirect');
+        redirect.innerHTML = '<span class="badge badge-' + (stats.redirectCode === 301 ? '301' : '302') + '">'
+            + stats.redirectCode + '</span>';
+        $('redirect-sub').textContent = stats.redirectCode === 301 ? 'Permanent' : 'Temporary';
+
+        const created = splitDateTime(stats.createdAt);
+        $('created').textContent = created.date;
+        $('created-sub').textContent = created.time;
+
+        const expires = splitDateTime(stats.expiresAt);
+        $('expires').textContent = stats.expiresAt ? expires.date : 'Never';
+        $('expires-sub').textContent = stats.expiresAt ? expires.time : 'no TTL set';
+
+        const shortUrl = location.origin + '/' + stats.code;
+        $('short-url').textContent = shortUrl;
+        $('short-url').href = shortUrl;
+        $('open-btn').href = shortUrl;
+        $('copy-btn').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(shortUrl);
+            $('copy-btn').textContent = 'Copied';
+            setTimeout(() => { $('copy-btn').textContent = 'Copy'; }, 1200);
+          } catch (ignored) {
+            $('copy-btn').textContent = 'Copy failed';
+          }
+        };
+      }
+
+
+      const analyticsSection = $('analytics-section');
+      let selectedRange = '24h';
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      function niceStep(value) {
+        const magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(1, value))));
+        const normalized = value / magnitude;
+        const multiplier = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
+        return multiplier * magnitude;
+      }
+
+      function renderChart(buckets) {
+        const chart = $('chart');
+        const empty = $('chart-empty');
+        const total = buckets.reduce((sum, b) => sum + b.clicks, 0);
+        if (total === 0) {
+          chart.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        const W = 720, H = 200;
+        const pad = { top: 12, right: 10, bottom: 26, left: 34 };
+        const n = buckets.length;
+        const peak = Math.max.apply(null, buckets.map((b) => b.clicks));
+        const step = niceStep(peak / 4);
+        const max = step * 4;
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+        const xAt = (i) => n === 1 ? pad.left + plotW / 2 : pad.left + (i * plotW) / (n - 1);
+        const yAt = (v) => pad.top + plotH - (v / max) * plotH;
+
+        let svg = '';
+        for (let g = 0; g <= 4; g++) {
+          const value = step * g;
+          const y = yAt(value);
+          svg += '<line x1="' + pad.left + '" y1="' + y + '" x2="' + (W - pad.right) + '" y2="' + y
+              + '" stroke="#e7e4dc" stroke-width="1"' + (g === 0 ? '' : ' stroke-dasharray="3 3"') + '/>';
+          svg += '<text x="' + (pad.left - 6) + '" y="' + (y + 3) + '" text-anchor="end">'
+              + value + '</text>';
+        }
+
+        const points = buckets.map((b, i) => [xAt(i), yAt(b.clicks)]);
+        const line = points.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+        const area = line + ' L' + points[points.length - 1][0].toFixed(1) + ' ' + yAt(0)
+            + ' L' + points[0][0].toFixed(1) + ' ' + yAt(0) + ' Z';
+        svg += '<path d="' + area + '" fill="rgba(29,78,216,0.10)"/>';
+        svg += '<path d="' + line + '" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>';
+
+        points.forEach((p, i) => {
+          const b = buckets[i];
+          svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1)
+              + '" r="7" fill="transparent"><title>' + escapeHtml(b.label) + ': ' + b.clicks
+              + (b.clicks === 1 ? ' click' : ' clicks') + '</title></circle>';
+          if (b.clicks > 0) {
+            svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1)
+                + '" r="2.5" fill="#1d4ed8"/>';
+          }
+        });
+
+        const labelEvery = Math.max(1, Math.ceil(n / 6));
+        buckets.forEach((b, i) => {
+          if (i % labelEvery !== 0 && i !== n - 1) return;
+          svg += '<text x="' + xAt(i) + '" y="' + (H - 8) + '" text-anchor="middle">'
+              + escapeHtml(b.label) + '</text>';
+        });
+
+        chart.innerHTML = svg;
+      }
+
+      function renderTallies(container, items) {
+        if (!items || items.length === 0) {
+          container.innerHTML = '<div class="tally-empty">No data yet.</div>';
+          return;
+        }
+        const max = Math.max.apply(null, items.map((item) => item.clicks)) || 1;
+        container.innerHTML = items.map((item) => {
+          const pct = ((item.clicks / max) * 100).toFixed(1);
+          return '<div class="tally-row">'
+              + '<div class="tally-head"><span class="tally-name">' + escapeHtml(item.name) + '</span>'
+              + '<span class="tally-count tabular">' + item.clicks + '</span></div>'
+              + '<span class="tally-bar"><span style="width:' + pct + '%"></span></span>'
+              + '</div>';
+        }).join('');
+      }
+
+      async function loadAnalytics() {
+        if (!code) return;
+        try {
+          const url = '/api/v1/urls/' + encodeURIComponent(decodeURIComponent(code))
+              + '/analytics?range=' + encodeURIComponent(selectedRange);
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = await res.json();
+          analyticsSection.classList.remove('hidden');
+          $('range-clicks').textContent = data.total;
+          $('range-clicks-sub').textContent = {
+            '24h': 'last 24 hours', '7d': 'last 7 days', '30d': 'last 30 days', 'all': 'last 90 days'
+          }[data.range] || 'selected window';
+          renderChart(data.buckets);
+          renderTallies($('referrers'), data.referrers);
+          renderTallies($('devices'), data.devices);
+        } catch (ignored) {
+          // Analytics is best-effort; the core stats panel stays usable.
+        }
+      }
+
+      document.querySelectorAll('.range-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedRange = btn.dataset.range;
+          document.querySelectorAll('.range-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+          loadAnalytics();
+        });
+      });
+
+      async function load() {
+        if (!code) {
+          showNotice('No short code in the URL.', true);
+          return;
+        }
+        try {
+          const res = await fetch('/api/v1/urls/' + encodeURIComponent(decodeURIComponent(code)) + '/stats');
+          if (!res.ok) {
+            showNotice(res.status === 410
+                ? 'This link has expired.'
+                : 'Link "' + decodeURIComponent(code) + '" was not found.', true);
+            return;
+          }
+          render(await res.json());
+        } catch (err) {
+          showNotice('Could not reach the stats API.', true);
+        }
+      }
+
+      load();
+      loadAnalytics();
+      setInterval(() => { load(); loadAnalytics(); }, 5000);
+    })();
+  </script>
+</body>
+</html>
